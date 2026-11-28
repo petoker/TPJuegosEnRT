@@ -142,6 +142,90 @@ PolygonCollider2D:
       - {x: -0.5, y: -0.28866667}
       - {x: 0.5, y: -0.28866667}
   m_UseDelaunayMesh: 1
+--- !u!1 &5146524196203337396
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8043095312344062304}
+  - component: {fileID: 3182126878147055118}
+  m_Layer: 0
+  m_Name: Spot Light 2D
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8043095312344062304
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5146524196203337396}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: 0.9998603, w: 0.01671663}
+  m_LocalPosition: {x: -0.22, y: -0.6, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2175226635961462884}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &3182126878147055118
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5146524196203337396}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 073797afb82c5a1438f328866b10b3f0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.2D.Runtime::UnityEngine.Rendering.Universal.Light2D
+  m_ComponentVersion: 2
+  m_LightType: 3
+  m_BlendStyleIndex: 0
+  m_FalloffIntensity: 0.72
+  m_Color: {r: 1, g: 0.7594975, b: 0.11792451, a: 1}
+  m_Intensity: 1.75
+  m_LightVolumeIntensity: 1
+  m_LightVolumeEnabled: 0
+  m_ApplyToSortingLayers: 00000000
+  m_LightCookieSprite: {fileID: 0}
+  m_DeprecatedPointLightCookieSprite: {fileID: 0}
+  m_LightOrder: 0
+  m_AlphaBlendOnOverlap: 0
+  m_OverlapOperation: 0
+  m_NormalMapDistance: 3
+  m_NormalMapQuality: 2
+  m_UseNormalMap: 0
+  m_ShadowsEnabled: 1
+  m_ShadowIntensity: 0.995
+  m_ShadowSoftness: 1
+  m_ShadowSoftnessFalloffIntensity: 1
+  m_ShadowVolumeIntensityEnabled: 0
+  m_ShadowVolumeIntensity: 0.75
+  m_LocalBounds:
+    m_Center: {x: 0, y: -0.00000011920929, z: 0}
+    m_Extent: {x: 0.9985302, y: 0.99853027, z: 0}
+  m_PointLightInnerAngle: 74.37
+  m_PointLightOuterAngle: 117.97
+  m_PointLightInnerRadius: 3.6836026
+  m_PointLightOuterRadius: 4.360825
+  m_ShapeLightParametricSides: 5
+  m_ShapeLightParametricAngleOffset: 0
+  m_ShapeLightParametricRadius: 1
+  m_ShapeLightFalloffSize: 0.5
+  m_ShapeLightFalloffOffset: {x: 0, y: 0}
+  m_ShapePath:
+  - {x: -0.5, y: -0.5, z: 0}
+  - {x: 0.5, y: -0.5, z: 0}
+  - {x: 0.5, y: 0.5, z: 0}
+  - {x: -0.5, y: 0.5, z: 0}
 --- !u!1 &6549233554457507558
 GameObject:
   m_ObjectHideFlags: 0
@@ -180,6 +264,7 @@ Transform:
   m_Children:
   - {fileID: 483069419016247952}
   - {fileID: 7636524719919958974}
+  - {fileID: 8043095312344062304}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &8664882426397844559
@@ -334,8 +419,6 @@ MonoBehaviour:
   OnDeath:
     m_PersistentCalls:
       m_Calls: []
-  deathShakeIntensity: 0.4
-  deathShakeDuration: 0.15
 --- !u!114 &6109395226272240227
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -373,27 +456,6 @@ MonoBehaviour:
   target: {fileID: 0}
   spriteRenderer: {fileID: 8664882426397844559}
   animator: {fileID: 5000000000000000001}
-  idleSprite: {fileID: 4624991475467111594, guid: ac2f112259c557c4abe00d0a5ff5f91e, type: 3}
-  walkSprites:
-  - {fileID: 4624991475467111594, guid: ac2f112259c557c4abe00d0a5ff5f91e, type: 3}
-  - {fileID: 3515353144908636179, guid: ac2f112259c557c4abe00d0a5ff5f91e, type: 3}
-  - {fileID: -4981684299694404801, guid: ac2f112259c557c4abe00d0a5ff5f91e, type: 3}
-  - {fileID: -3601888681199200601, guid: ac2f112259c557c4abe00d0a5ff5f91e, type: 3}
-  - {fileID: 4535096397204550186, guid: ac2f112259c557c4abe00d0a5ff5f91e, type: 3}
-  - {fileID: -6165060856528126092, guid: ac2f112259c557c4abe00d0a5ff5f91e, type: 3}
-  - {fileID: 7735645731017317815, guid: ac2f112259c557c4abe00d0a5ff5f91e, type: 3}
-  - {fileID: -6987780486591209415, guid: ac2f112259c557c4abe00d0a5ff5f91e, type: 3}
-  - {fileID: -4625666432114404775, guid: ac2f112259c557c4abe00d0a5ff5f91e, type: 3}
-  - {fileID: 312930245841117283, guid: ac2f112259c557c4abe00d0a5ff5f91e, type: 3}
-  - {fileID: -5391205399792556963, guid: ac2f112259c557c4abe00d0a5ff5f91e, type: 3}
-  - {fileID: 1396326033917259276, guid: ac2f112259c557c4abe00d0a5ff5f91e, type: 3}
-  - {fileID: 5896150934604702447, guid: ac2f112259c557c4abe00d0a5ff5f91e, type: 3}
-  - {fileID: -6411886969129705246, guid: ac2f112259c557c4abe00d0a5ff5f91e, type: 3}
-  - {fileID: -4934578915812383548, guid: ac2f112259c557c4abe00d0a5ff5f91e, type: 3}
-  - {fileID: 2595444782780161612, guid: ac2f112259c557c4abe00d0a5ff5f91e, type: 3}
-  - {fileID: -4741312215266480002, guid: ac2f112259c557c4abe00d0a5ff5f91e, type: 3}
-  - {fileID: -167722619963982657, guid: ac2f112259c557c4abe00d0a5ff5f91e, type: 3}
-  animationFps: 12
   deadSprite: {fileID: 2373131561635546055, guid: 51165bdb3b518d64cad6ed27ab86f596, type: 3}
   hitSprites:
   - {fileID: -5366168422774189032, guid: ea8da99889536e6418874e036f54f10d, type: 3}

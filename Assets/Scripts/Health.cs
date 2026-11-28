@@ -15,10 +15,6 @@ public class Health : MonoBehaviour
     public UnityEvent OnDamaged;
     public UnityEvent OnDeath;
 
-    [Header("Efectos al morir")]
-    public float deathShakeIntensity = 0.6f;
-    public float deathShakeDuration = 0.2f;
-
     public bool IsDead => isDead;
     public int CurrentHealth => currentHealth;
 
@@ -47,10 +43,9 @@ public class Health : MonoBehaviour
 
         OnDeath?.Invoke();
 
-        // --- Camera Shake al morir ---
-        if (CameraController.Instance != null)
+        if (CompareTag("Player") && GameManager.instance != null)
         {
-            CameraController.Instance.ShakeCamera(deathShakeIntensity, deathShakeDuration);
+            GameManager.instance.GameOver();
         }
 
         if (destroyOnDeath)

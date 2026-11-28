@@ -43,6 +43,8 @@ public class EnemyAI : MonoBehaviour
     private int patrolDirection = 1; // 1 = ida, -1 = vuelta
     private bool goingBackToStart = false; // Se usa cuando solo hay 1 punto asignado
     private bool playerInSight = false;
+    private bool cameraAlert = false;
+    private Transform alertTarget;
 
     void Awake()
     {
@@ -112,7 +114,24 @@ public class EnemyAI : MonoBehaviour
                 weapon.Shoot();
             }
         }
-        // 2. Si NO ve al jugador -> Patrulla de ida y vuelta entre los puntos
+        else if (cameraAlert && alertTarget != null)
+        {
+            Vector2 toTarget = (Vector2)alertTarget.position - rb.position;
+            if (toTarget.magnitude > 0.5f)
+            {
+                Vector2 moveDir = toTarget.normalized;
+                moveVelocity = moveDir * moveSpeed; 
+                RotateTowards(moveDir);
+                UpdateAnimation(true);
+            }
+            else
+            {
+                moveVelocity = Vector2.zero;
+                UpdateAnimation(false);
+            }
+        }
+
+        // 3. Si NO ve al jugador -> Patrulla de ida y vuelta entre los puntos
         else
         {
             Patrol();
@@ -205,6 +224,11 @@ public class EnemyAI : MonoBehaviour
         {
             playerInSight = false;
         }
+    }
+    public void SetCameraAlert(bool alert, Transform playerTransform = null)
+    {
+        cameraAlert = alert;
+        alertTarget = playerTransform;
     }
 
     private void UpdateAnimation(bool isMoving)

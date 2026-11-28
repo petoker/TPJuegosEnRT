@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class WinCondition : MonoBehaviour
 {
@@ -14,24 +15,22 @@ public class WinCondition : MonoBehaviour
         remainingItems++;
     }
 
+    void OnDestroy()
+    {
+        remainingItems--;
+    }
     void Update()
     {
-        if (playerInRange && Input.GetKeyDown(KeyCode.E))
+        if (playerInRange && Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
         {
             Collect();
         }
     }
     private void Collect()
     {
-        remainingItems--;
-
-        if (remainingItems <= 0)
+        if (remainingItems <= 1)
         {
-            if (victoryScreen != null)
-            {
-                victoryScreen.SetActive(true);
-            }
-            Time.timeScale = 0f;
+            GameManager.instance.WinGame();
         }
 
         Destroy(gameObject);
