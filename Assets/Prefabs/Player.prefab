@@ -78,8 +78,8 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: 643399247
+  m_SortingLayer: 5
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: 4931730432951665665, guid: 6bf9548bf42f24e429d011057b7fc6cc, type: 3}
@@ -192,8 +192,8 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: 643399247
+  m_SortingLayer: 5
   m_SortingOrder: 1
   m_MaskInteraction: 0
   m_Sprite: {fileID: -1481501174271704979, guid: a1f8a0f1d27bd9948b5127418a37b56f, type: 3}
@@ -406,8 +406,6 @@ MonoBehaviour:
   OnDeath:
     m_PersistentCalls:
       m_Calls: []
-  deathShakeIntensity: 0.6
-  deathShakeDuration: 0.2
 --- !u!114 &4676462101238524893
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -426,6 +424,7 @@ MonoBehaviour:
   fireRate: 0.5
   shakeIntensity: 0.2
   shakeDuration: 0.1
+  shootSound: {fileID: 8300000, guid: 9ded00d1bfec6ea4295b8b87824fbbed, type: 3}
 --- !u!1 &6795819941362897407
 GameObject:
   m_ObjectHideFlags: 0

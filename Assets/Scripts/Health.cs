@@ -8,7 +8,6 @@ public class Health : MonoBehaviour
     private bool isDead;
 
     [Header("Comportamiento")]
-    [Tooltip("Si es false, el objeto no se destruye al morir (permite dejar el cuerpo/cadaver)")]
     public bool destroyOnDeath = true;
 
     [Header("Eventos")]

@@ -1,25 +1,14 @@
 using UnityEngine;
 
-[RequireComponent(typeof(Camera))]
 public class CameraController : MonoBehaviour
 {
-    [Header("Settings")]
-    public Transform target;
-    public float smoothTime = 0.15f;
-    public Vector3 offset = new Vector3(0, 0, -10f);
-    
-    [Header("Shake Settings")]
-    [Tooltip("Controla qué tan rápido vibra la cámara. Valores altos significan vibraciones más rápidas.")]
-    public float shakeFrequency = 35f;
-    
     public static CameraController Instance;
 
-    private float currentShakeDuration = 0f;
-    private float currentShakeIntensity = 0f;
-    private float shakeSeedX;
-    private float shakeSeedY;
+    public Transform target;
+    public Vector3 offset = new Vector3(0, 0, -10f);
 
-    private Vector3 velocity;
+    private float shakeTimer = 0f;
+    private float shakeIntensity = 0f;
 
     void Awake()
     {
@@ -28,46 +17,34 @@ public class CameraController : MonoBehaviour
 
     void Start()
     {
-        // Si no se asignó un target, buscamos al jugador automáticamente por su tag
         if (target == null)
         {
-            GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
-            if (playerObj != null)
-            {
-                target = playerObj.transform;
-            }
+            GameObject player = GameObject.FindGameObjectWithTag("Player");
+            if (player != null) target = player.transform;
         }
     }
 
     void LateUpdate()
     {
-        if (target == null)
-            return;
+        if (target == null) return;
 
-        // Movimiento suave hacia el objetivo
-        Vector3 desiredPosition = target.position + offset;
-        transform.position = Vector3.SmoothDamp(transform.position, desiredPosition, ref velocity, smoothTime, Mathf.Infinity, Time.unscaledDeltaTime);
+        Vector3 finalPosition = target.position + offset;
 
-        // Aplicar Camera Shake si está activo
-        if (currentShakeDuration > 0)
+        if (shakeTimer > 0f)
         {
-            float shakeX = (Mathf.PerlinNoise(Time.unscaledTime * shakeFrequency + shakeSeedX, 0f) - 0.5f) * 2f;
-            float shakeY = (Mathf.PerlinNoise(0f, Time.unscaledTime * shakeFrequency + shakeSeedY) - 0.5f) * 2f;
-            
-            // Sumamos el shake a la posición actual calculada por SmoothDamp
-            transform.position += new Vector3(shakeX, shakeY, 0f) * currentShakeIntensity;
-            
-            currentShakeDuration -= Time.unscaledDeltaTime;
+            Vector2 randomShake = Random.insideUnitCircle * shakeIntensity;
+            finalPosition.x += randomShake.x;
+            finalPosition.y += randomShake.y;
+
+            shakeTimer -= Time.deltaTime;
         }
+
+        transform.position = finalPosition;
     }
 
-    // Llama a esta función para hacer vibrar la cámara (ej: al disparar o al morir)
-    // Ejemplo: CameraController.Instance.ShakeCamera(0.5f, 0.2f);
     public void ShakeCamera(float intensity, float duration)
     {
-        currentShakeIntensity = intensity;
-        currentShakeDuration = duration;
-        shakeSeedX = Random.Range(0f, 100f);
-        shakeSeedY = Random.Range(0f, 100f);
+        shakeIntensity = intensity;
+        shakeTimer = duration;
     }
 }

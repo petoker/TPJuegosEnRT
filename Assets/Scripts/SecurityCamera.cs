@@ -4,7 +4,10 @@ public class SecurityCamera : MonoBehaviour
 {
     [Header("Rotacion de Izquierda a derecha")]
     public float rotationSpeed = 30f;
-    public float rotationAngle = 60f;
+    public float maxAngle = 30f;
+
+    private float currentAngle = 0f;
+    private float direction = 1f;
 
     [Header("luz 2D")]
     public Light2D cameraLight;
@@ -18,7 +21,6 @@ public class SecurityCamera : MonoBehaviour
 
     void Start()
     {
-        baseAngle = transform.eulerAngles.z;
 
         if (cameraLight == null )
         {
@@ -33,8 +35,19 @@ public class SecurityCamera : MonoBehaviour
 
     void Update()
     {
-        float currentOffset = Mathf.PingPong(Time.time * rotationSpeed, rotationAngle) - (rotationAngle / 2f);
-        transform.rotation = Quaternion.Euler(0, 0, baseAngle + currentOffset);
+        float step = rotationSpeed * direction * Time.deltaTime;
+        transform.Rotate(0, 0, step);
+
+        currentAngle += step; 
+
+        if (currentAngle >= maxAngle)
+        {
+            direction = -1f;
+        }
+        else if (currentAngle <= -maxAngle)
+        {
+            direction = 1f;
+        }
 
         if (playerDetected && playerTransform != null)
         {
@@ -48,7 +61,6 @@ public class SecurityCamera : MonoBehaviour
         {
             playerDetected = true;
             playerTransform = collision.transform;
-            GetComponent<SpriteRenderer>().color = alertColor;
 
             if (cameraLight != null)
             {
@@ -65,7 +77,6 @@ public class SecurityCamera : MonoBehaviour
         {
             playerDetected = false;
             playerTransform = null;
-            GetComponent<SpriteRenderer>().color = normalColor;
         }
 
         if (cameraLight != null)

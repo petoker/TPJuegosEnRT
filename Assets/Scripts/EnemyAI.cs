@@ -1,344 +1,184 @@
-using System.Collections;
+using Unity.VisualScripting;
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
+using System.Collections.Generic;
 
 [RequireComponent(typeof(Rigidbody2D))]
 public class EnemyAI : MonoBehaviour
 {
-    [Header("Patrulla (Ida y Vuelta)")]
-    [Tooltip("Puedes arrastrar 1 o varios GameObjects vacíos como puntos de ruta")]
+    [Header("Patrulla")]
     public Transform[] waypoints;
     public float moveSpeed = 3f;
 
-    [Header("Cono de Visión (Linterna)")]
-    [Tooltip("Objeto hijo que tiene el Sprite amarillo y un Collider2D con 'Is Trigger' activado")]
+    [Header("Referencias")]
     public GameObject visionCone;
-    public Transform target; // El jugador
-
-    [Header("Animación")]
-    public SpriteRenderer spriteRenderer;
-    public Animator animator;
-
-    [Header("Efectos de Daño y Muerte")]
-    [Tooltip("Sprite del cuerpo caído cuando muere")]
     public Sprite deadSprite;
-    [Tooltip("Sprites de la animación al recibir impacto/daño")]
-    public Sprite[] hitSprites;
-    [Tooltip("Duración de la animación de impacto en segundos")]
-    public float hitDuration = 0.2f;
-
-    [Header("Ajustes de Rotación")]
-    [Tooltip("Offset angular en grados si el sprite original mira hacia abajo (por defecto 90)")]
-    public float rotationOffset = 90f;
 
     private Rigidbody2D rb;
     private Weapon weapon;
     private Health health;
-    private Vector2 moveVelocity;
-    private bool isDead;
-    private bool isHitPlaying;
+    private Animator animator;
+    private SpriteRenderer spriteRenderer;
+    private Light2D flashLight;
 
-    // Variables simples para la patrulla y la visión
-    private Vector2 startPosition;
-    private int currentWaypointIndex = 0;
-    private int patrolDirection = 1; // 1 = ida, -1 = vuelta
-    private bool goingBackToStart = false; // Se usa cuando solo hay 1 punto asignado
+    private Transform player;
     private bool playerInSight = false;
     private bool cameraAlert = false;
-    private Transform alertTarget;
+    private bool isDead = false;
 
-    void Awake()
+    private Vector2 moveDir;
+    private Vector2 startPos;
+    private Stack<Vector2> returnPath = new Stack<Vector2>();
+    private int waypointIndex = 0;
+    private bool goingBack = false;
+
+    private void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
         weapon = GetComponentInChildren<Weapon>();
         health = GetComponent<Health>();
+        animator = GetComponent<Animator>();
+        spriteRenderer = GetComponent<SpriteRenderer>();
+        flashLight = GetComponentInChildren<Light2D>();
 
-        if (spriteRenderer == null)
-        {
-            spriteRenderer = GetComponent<SpriteRenderer>();
-        }
-        if (animator == null)
-        {
-            animator = GetComponent<Animator>();
-        }
+        if (health != null) health.OnDeath.AddListener(OnDeath);
 
-        // Auto-detectar el cono de visión si es un hijo con Collider2D en modo Trigger
-        if (visionCone == null)
-        {
-            foreach (Collider2D col in GetComponentsInChildren<Collider2D>())
-            {
-                if (col.gameObject != gameObject && col.isTrigger)
-                {
-                    visionCone = col.gameObject;
-                    break;
-                }
-            }
-        }
-
-        if (health != null)
-        {
-            health.OnDamaged.AddListener(OnDamaged);
-            health.OnDeath.AddListener(OnDeath);
-        }
     }
 
-    void Start()
+    private void Start()
     {
-        // Guardamos la posición inicial por si solo le pones 1 GameObject para ir y volver
-        startPosition = transform.position;
+        startPos = transform.position;
 
-        if (target == null)
-        {
-            GameObject player = GameObject.FindGameObjectWithTag("Player");
-            if (player != null)
-                target = player.transform;
-        }
+        GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
+        if (playerObj != null) player = playerObj.transform;
     }
 
-    void Update()
+    private void Update()
     {
         if (isDead) return;
 
-        // 1. Si el jugador está dentro del cono de visión -> Se frena, lo apunta y dispara
-        if (playerInSight && target != null)
+        if (playerInSight && player != null)
         {
-            moveVelocity = Vector2.zero;
-            UpdateAnimation(false);
+            moveDir = Vector2.zero;
+            Vector2 dirToPlayer = (Vector2)player.position - rb.position;
+            transform.up = -dirToPlayer;
 
-            // Mirar hacia el jugador
-            Vector2 dirToPlayer = (Vector2)target.position - rb.position;
-            RotateTowards(dirToPlayer);
-
-            // Disparar
-            if (weapon != null && !isHitPlaying)
-            {
-                weapon.Shoot();
-            }
+            if (weapon != null) weapon.Shoot();
         }
-        else if (cameraAlert && alertTarget != null)
+        else if (cameraAlert && player != null)
         {
-            Vector2 toTarget = (Vector2)alertTarget.position - rb.position;
-            if (toTarget.magnitude > 0.5f)
+            
+            if (returnPath.Count == 0 || Vector2.Distance(rb.position, returnPath.Peek()) > 0.8f)
             {
-                Vector2 moveDir = toTarget.normalized;
-                moveVelocity = moveDir * moveSpeed; 
-                RotateTowards(moveDir);
-                UpdateAnimation(true);
+                returnPath.Push(rb.position);
+            }
+            MoveTowards(player.position);
+        }
+
+        else if (returnPath.Count > 0)
+        {
+            Vector2 puntoAnterior = returnPath.Peek();
+
+            if (Vector2.Distance(rb.position, puntoAnterior) < 0.25f)
+            {
+                returnPath.Pop();
             }
             else
             {
-                moveVelocity = Vector2.zero;
-                UpdateAnimation(false);
+                MoveTowards(puntoAnterior);
             }
         }
-
-        // 3. Si NO ve al jugador -> Patrulla de ida y vuelta entre los puntos
         else
         {
             Patrol();
         }
+
+        if (animator != null) animator.SetBool("isMoving", moveDir != Vector2.zero);
+    }
+
+    private void FixedUpdate()
+    {
+        if (isDead || moveDir == Vector2.zero) return;
+
+        rb.MovePosition(rb.position + moveDir * moveSpeed * Time.fixedDeltaTime);
     }
 
     private void Patrol()
     {
-        // Si no tiene puntos asignados, se queda quieto
         if (waypoints == null || waypoints.Length == 0 || waypoints[0] == null)
         {
-            moveVelocity = Vector2.zero;
-            UpdateAnimation(false);
+            moveDir = Vector2.zero;
             return;
         }
 
-        // Elegir hacia qué punto ir:
-        // - Si solo pusiste 1 GameObject, va desde su posición inicial hasta ese objeto y vuelve.
-        // - Si pusiste 2 o más GameObjects, va recorriéndolos en orden de ida y vuelta.
-        Vector2 targetPoint;
-        if (waypoints.Length == 1)
+        Vector2 destino;
+
+        if (waypoints.Length == 1 && goingBack)
         {
-            targetPoint = goingBackToStart ? startPosition : (Vector2)waypoints[0].position;
+            destino = startPos;
         }
         else
         {
-            targetPoint = waypoints[currentWaypointIndex].position;
+            destino = waypoints[waypointIndex].position;
         }
-
-        Vector2 toPoint = targetPoint - rb.position;
-        float distance = toPoint.magnitude;
-
-        // Si ya llegó al punto (distancia muy corta), cambia al siguiente punto
-        if (distance < 0.15f)
+        if (Vector2.Distance(rb.position, destino) < 0.2f)
         {
-            if (waypoints.Length == 1)
-            {
-                goingBackToStart = !goingBackToStart;
-            }
-            else
-            {
-                currentWaypointIndex += patrolDirection;
-
-                // Si llegó al último punto o volvió al primero, invierte la dirección (ida y vuelta)
-                if (currentWaypointIndex >= waypoints.Length - 1)
-                {
-                    currentWaypointIndex = waypoints.Length - 1;
-                    patrolDirection = -1;
-                }
-                else if (currentWaypointIndex <= 0)
-                {
-                    currentWaypointIndex = 0;
-                    patrolDirection = 1;
-                }
-            }
+            if (waypoints.Length == 1) goingBack = !goingBack;
+            else waypointIndex = (waypointIndex + 1) % waypoints.Length;
         }
         else
         {
-            // Moverse hacia el punto actual
-            Vector2 moveDir = toPoint.normalized;
-            moveVelocity = moveDir * moveSpeed;
-            RotateTowards(moveDir);
-            UpdateAnimation(true);
+            MoveTowards(destino);
         }
     }
 
-    private void RotateTowards(Vector2 direction)
+    private void MoveTowards(Vector2 destino)
     {
-        if (!isHitPlaying && direction.sqrMagnitude > 0.0001f)
+        Vector2 toTarget = destino - rb.position;
+        if (toTarget.magnitude > 0.2f)
         {
-            float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg + rotationOffset;
-            transform.rotation = Quaternion.Euler(0, 0, angle);
+            moveDir = toTarget.normalized;
+            transform.up = -moveDir;
+        }
+        else
+        {
+            moveDir = Vector2.zero;
         }
     }
 
-    // Se activa automáticamente cuando el jugador entra al Collider2D (Is Trigger) del Cono de Visión
-    void OnTriggerEnter2D(Collider2D other)
-    {
-        if (other.CompareTag("Player"))
-        {
-            playerInSight = true;
-            target = other.transform;
-        }
-    }
-
-    // Se activa cuando el jugador sale del Cono de Visión
-    void OnTriggerExit2D(Collider2D other)
-    {
-        if (other.CompareTag("Player"))
-        {
-            playerInSight = false;
-        }
-    }
     public void SetCameraAlert(bool alert, Transform playerTransform = null)
     {
         cameraAlert = alert;
-        alertTarget = playerTransform;
+        if (playerTransform != null) player = playerTransform;
     }
 
-    private void UpdateAnimation(bool isMoving)
+    private void OnTriggerEnter2D(Collider2D other)
     {
-        if (isHitPlaying || isDead) return;
-
-        if (animator != null && animator.enabled)
-        {
-            animator.SetBool("isMoving", isMoving);
-        }
+        if (other.CompareTag("Player")) playerInSight = true;
     }
 
-    private void OnDamaged()
+    void OnTriggerExit2D(Collider2D other)
     {
-        if (isDead) return;
-
-        // Si aún tiene vida tras el golpe, reproduce impacto
-        if (health != null && health.CurrentHealth > 0)
-        {
-            StartCoroutine(PlayHitCoroutine());
-        }
+        if (other.CompareTag("Player")) playerInSight = false;
     }
 
     private void OnDeath()
     {
-        if (isDead) return;
         isDead = true;
+        moveDir = Vector2.zero;
 
-        StartCoroutine(PlayDeathCoroutine());
-    }
-
-    private IEnumerator PlayHitCoroutine()
-    {
-        if (isHitPlaying) yield break;
-        isHitPlaying = true;
-
-        if (animator != null) animator.enabled = false;
-
-        if (hitSprites != null && hitSprites.Length > 0 && spriteRenderer != null)
-        {
-            float frameTime = hitDuration / hitSprites.Length;
-            for (int i = 0; i < hitSprites.Length; i++)
-            {
-                spriteRenderer.sprite = hitSprites[i];
-                yield return new WaitForSeconds(frameTime);
-            }
-        }
-        else
-        {
-            yield return new WaitForSeconds(hitDuration);
-        }
-
-        isHitPlaying = false;
-
-        if (!isDead && animator != null)
-        {
-            animator.enabled = true;
-        }
-    }
-
-    private IEnumerator PlayDeathCoroutine()
-    {
-        // 1. Inmovilizar, apagar linterna y desactivar interacciones
         if (weapon != null) weapon.enabled = false;
+        if (animator != null) animator.enabled = false;
+        if (flashLight != null) flashLight.enabled = false;
         if (visionCone != null) visionCone.SetActive(false);
 
-        Collider2D col = GetComponent<Collider2D>();
-        if (col != null) col.enabled = false;
+        GetComponent<Collider2D>().enabled = false;
+        rb.simulated = false;
 
-        if (rb != null)
-        {
-            rb.linearVelocity = Vector2.zero;
-            rb.simulated = false;
-        }
-
-        if (animator != null) animator.enabled = false;
-
-        // 2. Reproducir animación de impacto mortal (daño)
-        if (hitSprites != null && hitSprites.Length > 0 && spriteRenderer != null)
-        {
-            float frameTime = hitDuration / hitSprites.Length;
-            for (int i = 0; i < hitSprites.Length; i++)
-            {
-                spriteRenderer.sprite = hitSprites[i];
-                yield return new WaitForSeconds(frameTime);
-            }
-        }
-        else
-        {
-            yield return new WaitForSeconds(hitDuration);
-        }
-
-        // 3. Cambiar al sprite de muerto y dejar el cuerpo en el suelo
         if (spriteRenderer != null && deadSprite != null)
         {
             spriteRenderer.sprite = deadSprite;
-            spriteRenderer.sortingOrder = 0; // Al ras del suelo
-        }
-
-        // 4. Desactivar el script AI para que no procese más lógica
-        enabled = false;
-    }
-
-    void FixedUpdate()
-    {
-        if (isDead || isHitPlaying) return;
-
-        if (moveVelocity.sqrMagnitude > 0.0001f)
-        {
-            rb.MovePosition(rb.position + moveVelocity * Time.fixedDeltaTime);
+            spriteRenderer.sortingOrder = 0;
         }
     }
 }

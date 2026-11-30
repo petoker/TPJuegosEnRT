@@ -12,6 +12,19 @@ public class Weapon : MonoBehaviour
     public float shakeIntensity = 0.3f;
     public float shakeDuration = 0.1f;
 
+    [Header("Sonido de disparo")]
+    public AudioClip shootSound;
+    private AudioSource audioSource;
+
+    private void Awake()
+    {
+        audioSource = GetComponent<AudioSource>();
+        if (audioSource == null)
+        {
+            audioSource = gameObject.AddComponent<AudioSource>();
+        }
+    }
+
     public void Shoot()
     {
         if (Time.time >= nextFireTime)
@@ -39,6 +52,11 @@ public class Weapon : MonoBehaviour
             if (CameraController.Instance != null)
             {
                 CameraController.Instance.ShakeCamera(shakeIntensity, shakeDuration);
+            }
+
+            if (shootSound != null && audioSource != null)
+            {
+                audioSource.PlayOneShot(shootSound);
             }
         }
     }

@@ -2,7 +2,7 @@
 %TAG !u! tag:unity3d.com,2011:
 --- !u!78 &1
 TagManager:
-  serializedVersion: 2
+  serializedVersion: 3
   tags: []
   layers:
   - Default
@@ -11,9 +11,9 @@ TagManager:
   - 
   - Water
   - UI
-  - 
-  - 
-  - 
+  - Wall
+  - Floor
+  - Door
   - 
   - 
   - 
@@ -41,3 +41,20 @@ TagManager:
   - name: Default
     uniqueID: 0
     locked: 0
+  - name: Floor
+    uniqueID: 196344881
+    locked: 0
+  - name: Wall
+    uniqueID: 1665549029
+    locked: 0
+  - name: Door
+    uniqueID: 734440663
+    locked: 0
+  - name: Objects
+    uniqueID: 1625648585
+    locked: 0
+  - name: Player & Enemies
+    uniqueID: 643399247
+    locked: 0
+  m_RenderingLayers:
+  - Default
